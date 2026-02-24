@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart IoT Control Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .card {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 25px;
+      border-radius: 15px;
+      width: 320px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    h1 {
+      font-size: 22px;
+      margin-bottom: 15px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    button {
+      width: 100%;
+      padding: 10px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #00ffcc;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #00e6b8;
+    }
+
+    .output {
+      margin-top: 15px;
+      font-size: 18px;
+      color: #00ffcc;
+      word-wrap: break-word;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 13px;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="card">
+    <h1>Smart IoT Dashboard</h1>
+
+    <input type="text" id="message" placeholder="Type message for LCD">
+
+    <button onclick="sendMessage()">SEND TO DEVICE</button>
+
+    <div class="output" id="lastMsg">Last message: --</div>
+    <div class="status">Connected to ThingSpeak</div>
+  </div>
+
+  <script>
+    // 🔹 ThingSpeak channel info
+    const channelID = "3245884";                 // Your Channel ID
+    const writeKey  = "L3AKWY2Q7FN3VPSL";       // Your Write API Key
+    const readKey   = "UI42V6GVS74PKCAQ";       // Your Read API Key (optional)
+    const fieldNum  = 1;                         // Field 1
+
+    function sendMessage() {
+      const msg = document.getElementById("message").value.trim();
+
+      if (msg === "") {
+        alert("Please type a message");
+        return;
+      }
+
+      // 🔹 URL to update ThingSpeak Field
+      const url = `https://api.thingspeak.com/update?api_key=${"L3AKWY2Q7FN3VPSL"}&field${1}=${encodeURIComponent(msg)}`;
+
+      fetch(url)
+        .then(response => response.text())
+        .then(result => {
+          if (parseInt(result) > 0) {
+            // Update last message display
+            document.getElementById("lastMsg").innerText = "Last message: " + msg;
+            document.getElementById("message").value = "";
+          } else {
+            alert("Failed to send data");
+          }
+        })
+        .catch(err => {
+          alert("Error: " + err);
+        });
+    }
+  </script>
+
+</body>
+</html>
